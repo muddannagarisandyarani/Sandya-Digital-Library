@@ -143,6 +143,7 @@ export default function CertificationsPage() {
 
   const getDownloadUrl = (file) => {
     const base = resolveApiUrl(file.url);
+    if (base.startsWith('blob:') || base.startsWith('data:')) return base;
     return `${base}${base.includes('?') ? '&' : '?'}download=1&name=${encodeURIComponent(
       file.originalName || file.filename || 'certificate'
     )}`;

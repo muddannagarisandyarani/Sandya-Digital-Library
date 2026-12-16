@@ -102,7 +102,11 @@ export default function EditProfileModal({ isOpen, onClose, profile, onSave }) {
           <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
             <div className="relative shrink-0">
               <img
-                src={form.photo || '/sandya.jpeg'}
+                src={
+                  form.photo?.startsWith('data:') || form.photo?.startsWith('http')
+                    ? form.photo
+                    : `${import.meta.env.BASE_URL || '/'}${(form.photo || 'sandya.jpeg').replace(/^\/+/, '')}`
+                }
                 alt="Preview"
                 className="w-20 h-20 rounded-2xl object-cover border-2 border-cyan-500/40"
               />

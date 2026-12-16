@@ -195,7 +195,13 @@ export default function HomeDashboardPage() {
               {dbMode && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>{dbMode === 'mongodb-atlas' ? 'MongoDB Atlas' : 'Persistent Local DB'}</span>
+                  <span>
+                    {dbMode === 'mongodb-atlas'
+                      ? 'MongoDB Atlas'
+                      : dbMode === 'browser-storage'
+                      ? 'Browser Storage'
+                      : 'Persistent Local DB'}
+                  </span>
                 </span>
               )}
             </div>

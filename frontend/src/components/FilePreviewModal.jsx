@@ -6,9 +6,12 @@ export default function FilePreviewModal({ file, onClose }) {
   if (!file) return null;
 
   const url = resolveApiUrl(file.url);
-  const downloadUrl = `${url}${url.includes('?') ? '&' : '?'}download=1&name=${encodeURIComponent(
-    file.originalName || file.filename || 'file'
-  )}`;
+  const downloadUrl =
+    url.startsWith('blob:') || url.startsWith('data:')
+      ? url
+      : `${url}${url.includes('?') ? '&' : '?'}download=1&name=${encodeURIComponent(
+          file.originalName || file.filename || 'file'
+        )}`;
   const isImage =
     file.mimetype?.startsWith('image/') ||
     /\.(png|jpe?g|webp|gif)$/i.test(file.originalName || file.filename || '');
