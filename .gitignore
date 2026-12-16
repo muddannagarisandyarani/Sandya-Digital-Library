@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment files (keep .env.example templates only)
+.env
+.env.*
+!.env.example
+
+# Build outputs and caches
+dist/
+build/
+.vite/
+.cache/
+.parcel-cache/
+.turbo/
+coverage/
+
+# Local backend data & uploads
+backend/.data/
+backend/uploads/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
