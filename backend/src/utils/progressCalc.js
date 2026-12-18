@@ -48,6 +48,29 @@ function createEmptyHackathonSlots() {
   }));
 }
 
+function createDefaultCloudModules() {
+  return [1, 2, 3, 4, 5].map((moduleNumber) => ({
+    moduleNumber,
+    title: `Module ${moduleNumber}`,
+    subtitle: `Cloud Computing — Unit ${moduleNumber}`,
+    description: `Dedicated syllabus space for Module ${moduleNumber}. Add or edit topics belonging only to Module ${moduleNumber}.`,
+    topics: [
+      {
+        title: `Topic ${moduleNumber}.1 (Syllabus Placeholder)`,
+        description: `Click Edit to replace this placeholder with your actual Module ${moduleNumber} syllabus topic.`,
+        status: 'Not Started',
+        isPlaceholder: true,
+      },
+      {
+        title: `Topic ${moduleNumber}.2 (Syllabus Placeholder)`,
+        description: `Add additional Module ${moduleNumber} syllabus topics using the Add Topic button.`,
+        status: 'Not Started',
+        isPlaceholder: true,
+      },
+    ],
+  }));
+}
+
 function clampPercent(val) {
   const n = Number(val);
   if (Number.isNaN(n)) return 0;
@@ -223,6 +246,7 @@ module.exports = {
   DEFAULT_PROFILE,
   DEFAULT_LEARNING_CATEGORIES,
   createEmptyHackathonSlots,
+  createDefaultCloudModules,
   clampPercent,
   normalizeTopic,
   recalculateCourseProgress,

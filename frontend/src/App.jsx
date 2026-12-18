@@ -9,6 +9,7 @@ import SkillLearnPage from './pages/SkillLearnPage';
 import CertificationsPage from './pages/CertificationsPage';
 import CareersPage from './pages/CareersPage';
 import CareerDetailPage from './pages/CareerDetailPage';
+import CloudComputingPage from './pages/CloudComputingPage';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
               <Route path="/certifications" element={<CertificationsPage />} />
               <Route path="/careers" element={<CareersPage />} />
               <Route path="/careers/:slug" element={<CareerDetailPage />} />
+              <Route path="/cloud-computing" element={<CloudComputingPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

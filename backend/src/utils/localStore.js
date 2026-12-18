@@ -5,6 +5,7 @@ const {
   DEFAULT_PROFILE,
   DEFAULT_LEARNING_CATEGORIES,
   createEmptyHackathonSlots,
+  createDefaultCloudModules,
 } = require('./progressCalc');
 
 const DATA_DIR = path.join(__dirname, '..', '..', '.data');
@@ -38,6 +39,13 @@ function buildInitialStore() {
       updatedAt: now,
     })),
     learningCourses: [],
+    cloudModules: createDefaultCloudModules().map((mod) => ({
+      ...mod,
+      _id: makeId(),
+      topics: mod.topics.map((t) => ({ ...t, _id: makeId() })),
+      createdAt: now,
+      updatedAt: now,
+    })),
     certifications: [],
     careerProgress: {
       key: 'primary',

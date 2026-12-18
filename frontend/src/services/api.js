@@ -168,4 +168,35 @@ export const api = {
     USE_LOCAL_STORE
       ? localLibraryStore.updateCareerProgress(payload)
       : request('/api/careers/progress', { method: 'PUT', body: JSON.stringify(payload) }),
+
+  // Cloud Computing 5 Modules
+  getCloudModules: () =>
+    USE_LOCAL_STORE ? localLibraryStore.getCloudModules() : request('/api/cloud-modules'),
+  updateCloudModule: (moduleNumber, payload) =>
+    USE_LOCAL_STORE
+      ? localLibraryStore.updateCloudModule(moduleNumber, payload)
+      : request(`/api/cloud-modules/${moduleNumber}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        }),
+  createCloudTopic: (moduleNumber, payload) =>
+    USE_LOCAL_STORE
+      ? localLibraryStore.createCloudTopic(moduleNumber, payload)
+      : request(`/api/cloud-modules/${moduleNumber}/topics`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }),
+  updateCloudTopic: (moduleNumber, topicId, payload) =>
+    USE_LOCAL_STORE
+      ? localLibraryStore.updateCloudTopic(moduleNumber, topicId, payload)
+      : request(`/api/cloud-modules/${moduleNumber}/topics/${topicId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        }),
+  deleteCloudTopic: (moduleNumber, topicId) =>
+    USE_LOCAL_STORE
+      ? localLibraryStore.deleteCloudTopic(moduleNumber, topicId)
+      : request(`/api/cloud-modules/${moduleNumber}/topics/${topicId}`, {
+          method: 'DELETE',
+        }),
 };

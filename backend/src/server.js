@@ -13,6 +13,7 @@ const projectRoutes = require('./routes/projectRoutes');
 const learningRoutes = require('./routes/learningRoutes');
 const certificationRoutes = require('./routes/certificationRoutes');
 const careerRoutes = require('./routes/careerRoutes');
+const cloudModuleRoutes = require('./routes/cloudModuleRoutes');
 const fileRoutes = require('./routes/fileRoutes');
 
 const app = express();
@@ -77,6 +78,7 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/certifications', certificationRoutes);
 app.use('/api/careers', careerRoutes);
+app.use('/api/cloud-modules', cloudModuleRoutes);
 app.use('/api/files', fileRoutes);
 
 app.use((_req, res) => {

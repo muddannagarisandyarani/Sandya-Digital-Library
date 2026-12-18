@@ -18,6 +18,32 @@ const DEFAULT_CATEGORIES = [
   { _id: 'cat-10', name: 'Interview Preparation', slug: 'interview-preparation', description: 'Coding rounds, system design, core CS revision, behavioral & HR preparation.', isDefault: true, order: 10 },
 ];
 
+function createDefaultCloudModules() {
+  return [1, 2, 3, 4, 5].map((moduleNumber) => ({
+    _id: `cc-mod-${moduleNumber}`,
+    moduleNumber,
+    title: `Module ${moduleNumber}`,
+    subtitle: `Cloud Computing — Unit ${moduleNumber}`,
+    description: `Dedicated syllabus space for Module ${moduleNumber}. Add or edit topics belonging only to Module ${moduleNumber}.`,
+    topics: [
+      {
+        _id: `cc-topic-${moduleNumber}-1`,
+        title: `Topic ${moduleNumber}.1 (Syllabus Placeholder)`,
+        description: `Click Edit to replace this placeholder with your actual Module ${moduleNumber} syllabus topic.`,
+        status: 'Not Started',
+        isPlaceholder: true,
+      },
+      {
+        _id: `cc-topic-${moduleNumber}-2`,
+        title: `Topic ${moduleNumber}.2 (Syllabus Placeholder)`,
+        description: `Add additional Module ${moduleNumber} syllabus topics using the Add Topic button.`,
+        status: 'Not Started',
+        isPlaceholder: true,
+      },
+    ],
+  }));
+}
+
 const blobCache = new Map();
 
 function makeId(prefix = 'id') {
@@ -724,5 +750,91 @@ export const localLibraryStore = {
       });
     }
     return { success: true, data: updated };
+  },
+
+  async getCloudModules() {
+    let list = await getKv('cloudModules', null);
+    if (!Array.isArray(list) || list.length === 0) {
+      list = createDefaultCloudModules();
+      await setKv('cloudModules', list);
+    }
+    const sorted = [...list].sort((a, b) => a.moduleNumber - b.moduleNumber);
+    return { success: true, data: sorted };
+  },
+
+  async updateCloudModule(moduleNumber, payload) {
+    const list = (await this.getCloudModules()).data;
+    const idx = list.findIndex((m) => m.moduleNumber === Number(moduleNumber));
+    if (idx === -1) throw new Error('Module not found.');
+    list[idx] = {
+      ...list[idx],
+      ...(payload.title !== undefined ? { title: String(payload.title).trim() } : {}),
+      ...(payload.subtitle !== undefined ? { subtitle: String(payload.subtitle).trim() } : {}),
+      ...(payload.description !== undefined ? { description: String(payload.description).trim() } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    await setKv('cloudModules', list);
+    return { success: true, data: list[idx], modules: list };
+  },
+
+  async createCloudTopic(moduleNumber, payload) {
+    const list = (await this.getCloudModules()).data;
+    const idx = list.findIndex((m) => m.moduleNumber === Number(moduleNumber));
+    if (idx === -1) throw new Error('Module not found.');
+    const newTopic = {
+      _id: makeId('cctopic'),
+      title: String(payload.title || '').trim(),
+      description: String(payload.description || '').trim(),
+      status: payload.status || 'Not Started',
+      isPlaceholder: Boolean(payload.isPlaceholder),
+    };
+    list[idx] = {
+      ...list[idx],
+      topics: [...(list[idx].topics || []), newTopic],
+      updatedAt: new Date().toISOString(),
+    };
+    await setKv('cloudModules', list);
+    return { success: true, data: list[idx], modules: list };
+  },
+
+  async updateCloudTopic(moduleNumber, topicId, payload) {
+    const list = (await this.getCloudModules()).data;
+    const idx = list.findIndex((m) => m.moduleNumber === Number(moduleNumber));
+    if (idx === -1) throw new Error('Module not found.');
+    list[idx] = {
+      ...list[idx],
+      topics: (list[idx].topics || []).map((t) =>
+        t._id === topicId
+          ? {
+              ...t,
+              ...(payload.title !== undefined ? { title: String(payload.title).trim() } : {}),
+              ...(payload.description !== undefined ? { description: String(payload.description).trim() } : {}),
+              ...(payload.status !== undefined ? { status: payload.status } : {}),
+              isPlaceholder:
+                payload.isPlaceholder !== undefined
+                  ? Boolean(payload.isPlaceholder)
+                  : payload.title !== undefined
+                  ? false
+                  : t.isPlaceholder,
+            }
+          : t
+      ),
+      updatedAt: new Date().toISOString(),
+    };
+    await setKv('cloudModules', list);
+    return { success: true, data: list[idx], modules: list };
+  },
+
+  async deleteCloudTopic(moduleNumber, topicId) {
+    const list = (await this.getCloudModules()).data;
+    const idx = list.findIndex((m) => m.moduleNumber === Number(moduleNumber));
+    if (idx === -1) throw new Error('Module not found.');
+    list[idx] = {
+      ...list[idx],
+      topics: (list[idx].topics || []).filter((t) => t._id !== topicId),
+      updatedAt: new Date().toISOString(),
+    };
+    await setKv('cloudModules', list);
+    return { success: true, data: list[idx], modules: list };
   },
 };

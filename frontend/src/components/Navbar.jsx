@@ -163,6 +163,29 @@ export default function Navbar() {
                     </a>
                   );
                 })}
+                <div className="my-1.5 border-t border-slate-200 dark:border-slate-800" />
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Subject Syllabus Modules
+                </div>
+                <Link
+                  to="/cloud-computing"
+                  onClick={() => setSubjectsOpen(false)}
+                  className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <Layers className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 truncate">
+                        Cloud Computing Modules
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        5 Separate Modules &amp; Topics
+                      </div>
+                    </div>
+                  </div>
+                </Link>
               </div>
             )}
           </div>
@@ -257,6 +280,10 @@ export default function Navbar() {
                   </a>
                 );
               })}
+              <NavLink to="/cloud-computing" className={navLinkClass}>
+                <Layers className="w-4 h-4" />
+                <span>Cloud Computing Modules (5)</span>
+              </NavLink>
             </div>
           </div>
 

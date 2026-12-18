@@ -46,6 +46,16 @@ const QUICK_ACCESS_CARDS = [
     gradient: 'from-sky-500 to-indigo-600',
   },
   {
+    id: 'cloud-modules',
+    title: 'Cloud Computing Modules',
+    description: 'Module 1 to Module 5 organized separately with dedicated syllabus topics.',
+    icon: Layers,
+    to: '/cloud-computing',
+    external: false,
+    badge: '5 Modules',
+    gradient: 'from-cyan-500 to-sky-600',
+  },
+  {
     id: 'hackathons',
     title: 'Hackathons',
     description: 'Maintain records, problem statements, teams & certificates.',
