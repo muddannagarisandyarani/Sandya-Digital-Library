@@ -18,6 +18,110 @@ const DEFAULT_CATEGORIES = [
   { _id: 'cat-10', name: 'Interview Preparation', slug: 'interview-preparation', description: 'Coding rounds, system design, core CS revision, behavioral & HR preparation.', isDefault: true, order: 10 },
 ];
 
+function createDefaultProjects() {
+  const now = new Date().toISOString();
+  return [
+    {
+      _id: 'proj-ai-astra',
+      seedKey: 'ai-astra-multi-agent',
+      name: 'AI ASTRA – Multi-Agent AI System',
+      category: 'Multi-Agent AI',
+      status: 'Completed',
+      problemStatement:
+        'Handling research, coding, testing, strategy and file analysis separately is time-consuming. Users need a unified intelligent system that can coordinate multiple specialized tasks.',
+      description:
+        'AI ASTRA is a multi-agent AI system built using LangGraph and LangChain. An orchestrator coordinates specialized agents such as Research, Coding, Testing, Strategy and File Analysis to process user requests and generate a combined response.',
+      technologies: ['Python', 'LangChain', 'LangGraph', 'Streamlit'],
+      keyFeatures: [
+        'Central orchestrator coordinating specialized AI agents',
+        'Dedicated Research, Coding, Testing, Strategy, and File Analysis agents',
+        'Unified multi-step workflow execution and synthesized final response',
+      ],
+      achievement: 'IBM Hackathon project selected for the regional round.',
+      outcomes: 'IBM Hackathon project selected for the regional round.',
+      liveUrl: 'https://ai-astra-multi-agent.onrender.com',
+      githubUrl: '',
+      screenshots: [],
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      _id: 'proj-ds-lab-portal',
+      seedKey: 'ds-lab-portal',
+      name: 'DS Lab Portal',
+      category: 'Data Science & Web Portal',
+      status: 'Completed',
+      problemStatement:
+        'Students face difficulties accessing data science laboratory experiments, source code, outputs and learning resources from different locations.',
+      description:
+        'A centralized web portal that organizes data science laboratory experiments, programs, outputs and learning resources in one platform.',
+      technologies: ['React', 'Vite', 'JavaScript', 'Node.js', 'Express.js', 'MongoDB Atlas'],
+      keyFeatures: [
+        'Organized 5 Data Science modules and 10 laboratory experiments',
+        'In-browser Python execution and Matplotlib visualization outputs',
+        'Centralized source code, experiment documentation, and student profile',
+      ],
+      achievement: '',
+      outcomes: 'Centralized Data Science digital library live on GitHub Pages.',
+      liveUrl: 'https://muddannagarisandyarani.github.io/Ds-lab/',
+      githubUrl: 'https://github.com/muddannagarisandyarani/Ds-lab',
+      screenshots: [],
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      _id: 'proj-cloud-computing-lab',
+      seedKey: 'cloud-computing-lab-portal',
+      name: 'Cloud Computing Lab Portal',
+      category: 'Cloud Computing & Full Stack',
+      status: 'Completed',
+      problemStatement:
+        'Students need a structured and accessible platform to learn Cloud Computing laboratory concepts and access their module-wise topics and academic resources.',
+      description:
+        'A dedicated Cloud Computing Lab website containing five separate modules with organized topics and a student profile section.',
+      technologies: [
+        'React',
+        'Vite',
+        'JavaScript',
+        'Node.js',
+        'Express.js',
+        'MongoDB Atlas',
+        'Mongoose',
+        'Multer',
+      ],
+      keyFeatures: [
+        'Dedicated student academic profile and Cloud Computing portal overview',
+        'Organized courseware modules with PDF viewing and downloads',
+        'Lab experiments workspace with code, outputs, and file attachments',
+      ],
+      achievement: '',
+      outcomes: 'Dedicated Cloud Computing Lab portal deployed live on GitHub Pages.',
+      liveUrl: 'https://muddannagarisandyarani.github.io/Cloud-Computing-Lab/profile',
+      githubUrl: 'https://github.com/muddannagarisandyarani/Cloud-Computing-Lab',
+      screenshots: [],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+
+async function ensureSeededProjects() {
+  const seeded = await getKv('projectsSeeded', false);
+  const current = await getKv('projects', []);
+  if (seeded) return current;
+
+  const existingKeys = new Set(
+    current.map((p) => p.seedKey || String(p.name || '').trim().toLowerCase())
+  );
+  const defaults = createDefaultProjects().filter(
+    (d) => !existingKeys.has(d.seedKey) && !existingKeys.has(d.name.toLowerCase())
+  );
+  const merged = [...current, ...defaults];
+  await setKv('projects', merged);
+  await setKv('projectsSeeded', true);
+  return merged;
+}
+
 function createDefaultCloudModules() {
   return [1, 2, 3, 4, 5].map((moduleNumber) => ({
     _id: `cc-mod-${moduleNumber}`,
@@ -316,7 +420,7 @@ export const localLibraryStore = {
       getKv('categories', DEFAULT_CATEGORIES),
       getKv('courses', []),
       getKv('certifications', []),
-      getKv('projects', []),
+      ensureSeededProjects(),
       getKv('hackathons', []),
       getKv('careerProgress', { exploredRoles: [], targetRoles: [], completedRoadmapSteps: {} }),
       getKv('recentActivity', []),
@@ -466,13 +570,13 @@ export const localLibraryStore = {
   },
 
   async getProjects() {
-    const list = await getKv('projects', []);
+    const list = await ensureSeededProjects();
     const hydrated = await Promise.all(list.map(async (p) => ({ ...p, screenshots: await hydrateFiles(p.screenshots) })));
     return { success: true, data: hydrated };
   },
 
   async createProject(fd) {
-    const list = await getKv('projects', []);
+    const list = await ensureSeededProjects();
     const shots = (await Promise.all(fd.getAll('screenshots').map((f) => saveFile(f, 'image')))).filter(Boolean);
     const doc = {
       _id: makeId('proj'),
@@ -484,6 +588,7 @@ export const localLibraryStore = {
       githubUrl: String(fd.get('githubUrl') || '').trim(),
       liveUrl: String(fd.get('liveUrl') || '').trim(),
       keyFeatures: parseList(fd.get('keyFeatures')),
+      achievement: String(fd.get('achievement') || '').trim(),
       status: String(fd.get('status') || 'In Progress'),
       outcomes: String(fd.get('outcomes') || '').trim(),
       screenshots: shots,
@@ -496,7 +601,7 @@ export const localLibraryStore = {
   },
 
   async updateProject(id, fd) {
-    const list = await getKv('projects', []);
+    const list = await ensureSeededProjects();
     const idx = list.findIndex((p) => p._id === id);
     if (idx === -1) throw new Error('Project not found.');
     const existing = list[idx];
@@ -517,6 +622,7 @@ export const localLibraryStore = {
       githubUrl: String(fd.get('githubUrl') ?? existing.githubUrl).trim(),
       liveUrl: String(fd.get('liveUrl') ?? existing.liveUrl).trim(),
       keyFeatures: fd.has('keyFeatures') ? parseList(fd.get('keyFeatures')) : existing.keyFeatures,
+      achievement: fd.has('achievement') ? String(fd.get('achievement') || '').trim() : existing.achievement,
       status: String(fd.get('status') || existing.status),
       outcomes: String(fd.get('outcomes') ?? existing.outcomes).trim(),
       screenshots: [...kept, ...added],

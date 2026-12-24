@@ -48,6 +48,83 @@ function createEmptyHackathonSlots() {
   }));
 }
 
+function createDefaultProjects() {
+  return [
+    {
+      seedKey: 'ai-astra-multi-agent',
+      name: 'AI ASTRA – Multi-Agent AI System',
+      category: 'Multi-Agent AI',
+      status: 'Completed',
+      problemStatement:
+        'Handling research, coding, testing, strategy and file analysis separately is time-consuming. Users need a unified intelligent system that can coordinate multiple specialized tasks.',
+      description:
+        'AI ASTRA is a multi-agent AI system built using LangGraph and LangChain. An orchestrator coordinates specialized agents such as Research, Coding, Testing, Strategy and File Analysis to process user requests and generate a combined response.',
+      technologies: ['Python', 'LangChain', 'LangGraph', 'Streamlit'],
+      keyFeatures: [
+        'Central orchestrator coordinating specialized AI agents',
+        'Dedicated Research, Coding, Testing, Strategy, and File Analysis agents',
+        'Unified multi-step workflow execution and synthesized final response',
+      ],
+      achievement: 'IBM Hackathon project selected for the regional round.',
+      outcomes: 'IBM Hackathon project selected for the regional round.',
+      liveUrl: 'https://ai-astra-multi-agent.onrender.com',
+      githubUrl: '',
+      screenshots: [],
+    },
+    {
+      seedKey: 'ds-lab-portal',
+      name: 'DS LAB PORTAL',
+      category: 'Data Science & Web Portal',
+      status: 'Completed',
+      problemStatement:
+        'Students face difficulties accessing data science laboratory experiments, source code, outputs and learning resources from different locations.',
+      description:
+        'A centralized web portal that organizes data science laboratory experiments, programs, outputs and learning resources in one platform.',
+      technologies: ['React', 'Vite', 'JavaScript', 'Node.js', 'Express.js', 'MongoDB Atlas'],
+      keyFeatures: [
+        'Organized 5 Data Science modules and 10 laboratory experiments',
+        'In-browser Python execution and Matplotlib visualization outputs',
+        'Centralized source code, experiment documentation, and student profile',
+      ],
+      achievement: '',
+      outcomes: 'Centralized Data Science digital library live on GitHub Pages.',
+      liveUrl: 'https://muddannagarisandyarani.github.io/Ds-lab/',
+      githubUrl: 'https://github.com/muddannagarisandyarani/Ds-lab',
+      screenshots: [],
+    },
+    {
+      seedKey: 'cloud-computing-lab-portal',
+      name: 'CLOUD COMPUTING LAB PORTAL',
+      category: 'Cloud Computing & Full Stack',
+      status: 'Completed',
+      problemStatement:
+        'Students need a structured and accessible platform to learn Cloud Computing laboratory concepts and access their module-wise topics and academic resources.',
+      description:
+        'A dedicated Cloud Computing Lab website containing five separate modules with organized topics and a student profile section.',
+      technologies: [
+        'React',
+        'Vite',
+        'JavaScript',
+        'Node.js',
+        'Express.js',
+        'MongoDB Atlas',
+        'Mongoose',
+        'Multer',
+      ],
+      keyFeatures: [
+        'Dedicated student academic profile and Cloud Computing portal overview',
+        'Organized courseware modules with PDF viewing and downloads',
+        'Lab experiments workspace with code, outputs, and file attachments',
+      ],
+      achievement: '',
+      outcomes: 'Dedicated Cloud Computing Lab portal deployed live on GitHub Pages.',
+      liveUrl: 'https://muddannagarisandyarani.github.io/Cloud-Computing-Lab/profile',
+      githubUrl: 'https://github.com/muddannagarisandyarani/Cloud-Computing-Lab',
+      screenshots: [],
+    },
+  ];
+}
+
 function createDefaultCloudModules() {
   return [1, 2, 3, 4, 5].map((moduleNumber) => ({
     moduleNumber,
@@ -246,6 +323,7 @@ module.exports = {
   DEFAULT_PROFILE,
   DEFAULT_LEARNING_CATEGORIES,
   createEmptyHackathonSlots,
+  createDefaultProjects,
   createDefaultCloudModules,
   clampPercent,
   normalizeTopic,

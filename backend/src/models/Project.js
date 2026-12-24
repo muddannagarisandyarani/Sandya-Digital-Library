@@ -15,6 +15,7 @@ const screenshotSchema = new mongoose.Schema(
 
 const projectSchema = new mongoose.Schema(
   {
+    seedKey: { type: String, default: '', trim: true, index: true },
     name: { type: String, required: true, trim: true },
     description: { type: String, default: '', trim: true },
     problemStatement: { type: String, default: '', trim: true },
@@ -23,6 +24,7 @@ const projectSchema = new mongoose.Schema(
     githubUrl: { type: String, default: '', trim: true },
     liveUrl: { type: String, default: '', trim: true },
     keyFeatures: [{ type: String, trim: true }],
+    achievement: { type: String, default: '', trim: true },
     status: {
       type: String,
       enum: ['Planned', 'In Progress', 'Completed', 'On Hold'],

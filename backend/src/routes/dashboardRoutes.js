@@ -9,9 +9,10 @@ const CareerProgress = require('../models/CareerProgress');
 const RecentActivity = require('../models/RecentActivity');
 const {
   DEFAULT_LEARNING_CATEGORIES,
+  createDefaultProjects,
   calculateLearningAnalytics,
 } = require('../utils/progressCalc');
-const { readStore } = require('../utils/localStore');
+const { readStore, writeStore, makeId } = require('../utils/localStore');
 const { recordActivity } = require('../utils/activityLogger');
 
 const router = express.Router();
@@ -22,6 +23,9 @@ router.get('/summary', async (_req, res, next) => {
       let categories = await LearningCategory.find().sort({ order: 1, createdAt: 1 }).lean();
       if (categories.length === 0) {
         categories = await LearningCategory.insertMany(DEFAULT_LEARNING_CATEGORIES);
+      }
+      if ((await Project.countDocuments()) === 0) {
+        await Project.insertMany(createDefaultProjects());
       }
       const [courses, certCount, projectCount, filledHackathons, careerProg, activities] =
         await Promise.all([
@@ -56,6 +60,17 @@ router.get('/summary', async (_req, res, next) => {
     }
 
     const store = readStore();
+    if (!store.projectsSeeded && (store.projects || []).length === 0) {
+      const now = new Date().toISOString();
+      store.projects = createDefaultProjects().map((p) => ({
+        ...p,
+        _id: makeId(),
+        createdAt: now,
+        updatedAt: now,
+      }));
+      store.projectsSeeded = true;
+      writeStore(store);
+    }
     const learning = calculateLearningAnalytics(
       store.learningCategories || [],
       store.learningCourses || []

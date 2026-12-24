@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Award,
   CheckCircle2,
   Edit3,
   ExternalLink,
@@ -27,6 +28,7 @@ const EMPTY_FORM = {
   githubUrl: '',
   liveUrl: '',
   keyFeatures: '',
+  achievement: '',
   status: 'In Progress',
   outcomes: '',
 };
@@ -86,6 +88,7 @@ export default function ProjectsPage() {
             githubUrl: project.githubUrl || '',
             liveUrl: project.liveUrl || '',
             keyFeatures: (project.keyFeatures || []).join('\n'),
+            achievement: project.achievement || '',
             status: project.status || 'In Progress',
             outcomes: project.outcomes || '',
           }
@@ -269,11 +272,18 @@ export default function ProjectsPage() {
                   </div>
                 )}
 
-                <div className="p-5 space-y-3">
+                <div className="p-5 space-y-3.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white line-clamp-1">
-                      {project.name}
-                    </h3>
+                    <div className="min-w-0">
+                      {project.category && (
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-0.5 truncate">
+                          {project.category}
+                        </div>
+                      )}
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
+                        {project.name}
+                      </h3>
+                    </div>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
                         STATUS_BADGE[project.status] || STATUS_BADGE['In Progress']
@@ -283,57 +293,107 @@ export default function ProjectsPage() {
                     </span>
                   </div>
 
+                  {project.achievement && (
+                    <div className="inline-flex items-start gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-semibold w-full">
+                      <Award className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>{project.achievement}</span>
+                    </div>
+                  )}
+
+                  {project.problemStatement && (
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-3 space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Problem Statement
+                      </div>
+                      <p className="text-xs text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                        {project.problemStatement}
+                      </p>
+                    </div>
+                  )}
+
                   {project.description && (
-                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                      {project.description}
-                    </p>
+                    <div className="space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                        Proposed Solution
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+                        {project.description}
+                      </p>
+                    </div>
+                  )}
+
+                  {project.keyFeatures?.length > 0 && (
+                    <div className="space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Key Features
+                      </div>
+                      <ul className="space-y-1">
+                        {project.keyFeatures.slice(0, 3).map((feat, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-1.5 text-[11px] text-slate-600 dark:text-slate-300"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                            <span className="line-clamp-1">{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
 
                   {project.technologies?.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.technologies.slice(0, 5).map((t) => (
-                        <span
-                          key={t}
-                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-semibold"
-                        >
-                          {t}
-                        </span>
-                      ))}
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Technologies Used
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.technologies.map((t) => (
+                          <span
+                            key={t}
+                            className="px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-semibold"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+              <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setDetailProject(project)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-xs font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 text-xs font-semibold cursor-pointer transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>Details</span>
+                    <span>View Details</span>
                   </button>
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open Live Demo"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition-colors"
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>Live Demo</span>
+                      <ExternalLink className="w-3 h-3 opacity-75" />
+                    </a>
+                  )}
                   {project.githubUrl && (
                     <a
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       title="Open GitHub Repository"
-                      className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-cyan-500"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors"
                     >
                       <Github className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Open Live Deployment"
-                      className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-emerald-500"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>GitHub</span>
                     </a>
                   )}
                 </div>
@@ -461,12 +521,25 @@ export default function ProjectsPage() {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                  Project Description
+                  Proposed Solution / Description
                 </label>
                 <textarea
                   rows={2}
                   value={form.description}
                   onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                  Achievement (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. IBM Hackathon project selected for regional round"
+                  value={form.achievement}
+                  onChange={(e) => setForm((p) => ({ ...p, achievement: e.target.value }))}
                   className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white"
                 />
               </div>
@@ -632,12 +705,10 @@ export default function ProjectsPage() {
                 )}
               </div>
 
-              {detailProject.description && (
-                <div>
-                  <div className="text-[11px] font-bold uppercase text-slate-400 mb-1">
-                    Description
-                  </div>
-                  <p className="text-slate-700 dark:text-slate-200">{detailProject.description}</p>
+              {detailProject.achievement && (
+                <div className="inline-flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold w-full">
+                  <Award className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{detailProject.achievement}</span>
                 </div>
               )}
 
@@ -646,9 +717,38 @@ export default function ProjectsPage() {
                   <div className="text-[11px] font-bold uppercase text-slate-400 mb-1">
                     Problem Statement
                   </div>
-                  <p className="text-slate-700 dark:text-slate-200">
+                  <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
                     {detailProject.problemStatement}
                   </p>
+                </div>
+              )}
+
+              {detailProject.description && (
+                <div>
+                  <div className="text-[11px] font-bold uppercase text-slate-400 mb-1">
+                    Proposed Solution
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                    {detailProject.description}
+                  </p>
+                </div>
+              )}
+
+              {detailProject.technologies?.length > 0 && (
+                <div>
+                  <div className="text-[11px] font-bold uppercase text-slate-400 mb-1.5">
+                    Technologies Used
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {detailProject.technologies.map((t) => (
+                      <span
+                        key={t}
+                        className="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-semibold"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               )}
 

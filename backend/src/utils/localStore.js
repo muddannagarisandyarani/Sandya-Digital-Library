@@ -5,6 +5,7 @@ const {
   DEFAULT_PROFILE,
   DEFAULT_LEARNING_CATEGORIES,
   createEmptyHackathonSlots,
+  createDefaultProjects,
   createDefaultCloudModules,
 } = require('./progressCalc');
 
@@ -31,7 +32,13 @@ function buildInitialStore() {
       createdAt: now,
       updatedAt: now,
     })),
-    projects: [],
+    projects: createDefaultProjects().map((p) => ({
+      ...p,
+      _id: makeId(),
+      createdAt: now,
+      updatedAt: now,
+    })),
+    projectsSeeded: true,
     learningCategories: DEFAULT_LEARNING_CATEGORIES.map((c) => ({
       ...c,
       _id: makeId(),

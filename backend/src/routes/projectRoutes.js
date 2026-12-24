@@ -3,6 +3,7 @@ const { isMongoReady } = require('../config/db');
 const Project = require('../models/Project');
 const { projectUpload, saveUploadedFile, deleteUploadedFile } = require('../middleware/upload');
 const { readStore, writeStore, makeId } = require('../utils/localStore');
+const { createDefaultProjects } = require('../utils/progressCalc');
 const { recordActivity } = require('../utils/activityLogger');
 
 const router = express.Router();
@@ -32,16 +33,44 @@ function parseRemoveIds(val) {
   }
 }
 
+async function ensureDefaultProjectsMongo() {
+  const count = await Project.countDocuments();
+  if (count > 0) return;
+  const defaults = createDefaultProjects();
+  for (const item of defaults) {
+    const exists = await Project.findOne({
+      $or: [{ seedKey: item.seedKey }, { name: item.name }],
+    }).lean();
+    if (!exists) {
+      await Project.create(item);
+    }
+  }
+}
+
+function ensureDefaultProjectsLocal(store) {
+  if (store.projectsSeeded) return store.projects || [];
+  const defaults = createDefaultProjects();
+  const existing = store.projects || [];
+  const existingKeys = new Set(existing.map((p) => p.seedKey || p.name.toLowerCase()));
+  const now = new Date().toISOString();
+  const toAdd = defaults
+    .filter((d) => !existingKeys.has(d.seedKey) && !existingKeys.has(d.name.toLowerCase()))
+    .map((d) => ({ ...d, _id: makeId(), createdAt: now, updatedAt: now }));
+  store.projects = [...existing, ...toAdd];
+  store.projectsSeeded = true;
+  writeStore(store);
+  return store.projects;
+}
+
 router.get('/', async (_req, res, next) => {
   try {
     if (isMongoReady()) {
-      const projects = await Project.find().sort({ updatedAt: -1 }).lean();
+      await ensureDefaultProjectsMongo();
+      const projects = await Project.find().sort({ createdAt: 1 }).lean();
       return res.json({ success: true, data: projects });
     }
     const store = readStore();
-    const projects = [...(store.projects || [])].sort(
-      (a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
-    );
+    const projects = ensureDefaultProjectsLocal(store);
     return res.json({ success: true, data: projects });
   } catch (err) {
     next(err);
@@ -69,6 +98,7 @@ router.post('/', projectUpload.array('screenshots', 10), async (req, res, next) 
       githubUrl: String(req.body.githubUrl || '').trim(),
       liveUrl: String(req.body.liveUrl || '').trim(),
       keyFeatures: parseList(req.body.keyFeatures),
+      achievement: String(req.body.achievement || '').trim(),
       status: req.body.status || 'In Progress',
       outcomes: String(req.body.outcomes || '').trim(),
       screenshots,
@@ -150,6 +180,8 @@ router.put('/:id', projectUpload.array('screenshots', 10), async (req, res, next
       if (req.body.liveUrl !== undefined) existing.liveUrl = String(req.body.liveUrl).trim();
       if (req.body.keyFeatures !== undefined)
         existing.keyFeatures = parseList(req.body.keyFeatures);
+      if (req.body.achievement !== undefined)
+        existing.achievement = String(req.body.achievement).trim();
       if (req.body.status !== undefined) existing.status = req.body.status;
       if (req.body.outcomes !== undefined) existing.outcomes = String(req.body.outcomes).trim();
       existing.screenshots = [...kept, ...addedScreenshots];
@@ -209,6 +241,10 @@ router.put('/:id', projectUpload.array('screenshots', 10), async (req, res, next
         req.body.keyFeatures !== undefined
           ? parseList(req.body.keyFeatures)
           : existing.keyFeatures,
+      achievement:
+        req.body.achievement !== undefined
+          ? String(req.body.achievement).trim()
+          : existing.achievement,
       status: req.body.status !== undefined ? req.body.status : existing.status,
       outcomes:
         req.body.outcomes !== undefined ? String(req.body.outcomes).trim() : existing.outcomes,
